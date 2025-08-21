@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Study Hub</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: url("https://img.freepik.com/free-photo/back-school-background-flat-lay_23-2149037528.jpg") no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+
+    header, footer {
+      text-align: center;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.7);
+    }
+    header h1, footer p { margin: 0; }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .board {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 20px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 650px;
+      margin: 20px 0;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    /* Subject buttons */
+    .subjects {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+    }
+    .subjects button {
+      background: #ffcc00;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .subjects button:hover {
+      background: #ffaa00;
+      transform: scale(1.05);
+    }
+
+    /* Quiz styling */
+    .carousel { display: none; }
+    .question { font-size: 18px; margin: 15px 0; }
+    .options button {
+      background: #00c2ff;
+      border: none;
+      margin: 8px 0;
+      padding: 10px;
+      width: 100%;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+    .options button:hover { background: #008ecc; }
+
+    .score {
+      font-size: 20px;
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    .back-btn {
+      margin-top: 15px;
+      background: #ff4444;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .back-btn:hover { background: #cc0000; }
+
+    /* Joke section */
+    .joke {
+      margin-top: 15px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      font-style: italic;
+      text-align: center;
+    }
+    .joke button {
+      margin-top: 10px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .joke button:hover {
+      background: #388e3c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📖 Smart Study Hub</h1>
+  </header>
+
+  <div class="container">
+    <!-- Subject Selection -->
+    <div id="subject-board" class="board">
+      <h2>Select a Subject</h2>
+      <div class="subjects">
+        <button onclick="loadSubject('math')">Math</button>
+        <button onclick="loadSubject('science')">Science</button>
+        <button onclick="loadSubject('history')">History</button>
+        <button onclick="loadSubject('cs')">Computer Science</button>
+        <button onclick="loadSubject('english')">English</button>
+      </div>
+    </div>
+
+    <!-- Quiz Board -->
+    <div id="quiz-board" class="board" style="display:none;">
+      <h2 id="subject-title">Quiz</h2>
+      <div class="carousel" id="quiz-carousel"></div>
+      <p id="final-score" class="score"></p>
+      <p id="review" class="score" style="text-align:left; white-space:pre-line;"></p>
+      <button id="back-btn" class="back-btn" style="display:none;" onclick="backToSubjects()">⬅ Back to Subjects</button>
+    </div>
+
+    <!-- Jokes Board -->
+    <div id="jokes-board" class="board">
+      <h2>😂 Study Break - Jokes</h2>
+      <p id="joke-text" class="joke">Click below for a joke!</p>
+      <div class="joke">
+        <button onclick="showJoke()">Tell me a Joke</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>©️ 2025 Smart Study Hub | Learn & Laugh 🌟</p>
+  </footer>
+
+  <script>
+    // Question Banks
+    const quizzes = {
+      math: [
+        {q:"What is 5+7?", options:["10","11","12","13"], a:2},
+        {q:"Square root of 64?", options:["6","8","10","12"], a:1},
+        {q:"15 × 3 =", options:["30","35","45","60"], a:2}
+      ],
+      science: [
+        {q:"Water formula?", options:["H2O","CO2","O2","NaCl"], a:0},
+        {q:"Earth’s largest planet?", options:["Mars","Venus","Jupiter","Saturn"], a:2},
+        {q:"Gas for photosynthesis?", options:["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"], a:1}
+      ],
+      history: [
+        {q:"Who was India’s first President?", options:["M. Gandhi","Rajendra Prasad","Nehru","Patel"], a:1},
+        {q:"Taj Mahal built by?", options:["Akbar","Shah Jahan","Aurangzeb","Babur"], a:1},
+        {q:"World War II ended in?", options:["1942","1945","1947","1950"], a:1}
+      ],
+      cs: [
+        {q:"Binary of 5?", options:["101","110","111","100"], a:0},
+        {q:"Founder of Microsoft?", options:["Steve Jobs","Bill Gates","Mark Zuckerberg","Elon Musk"], a:1},
+        {q:"HTML stands for?", options:["Hyper Text Makeup Language","Hyper Text Markup Language","Highlevel Text Machine Language","None"], a:1}
+      ],
+      english: [
+        {q:"Synonym of 'Happy'?", options:["Sad","Joyful","Angry","Tired"], a:1},
+        {q:"Antonym of 'Brave'?", options:["Fearful","Strong","Bold","Courageous"], a:0},
+        {q:"Plural of 'Child'?", options:["Childs","Children","Childes","Childer"], a:1}
+      ]
+    };
+
+    // Joke List
+    const jokes = [
+      "Why did the student eat his homework? 🤔 Because the teacher said it was a piece of cake! 🎂",
+      "Why was the math book sad? 📘 Because it had too many problems! ➗",
+      "Teacher: Why are you late? Student: Because of the sign. Teacher: Which sign? Student: 'School Ahead, Go Slow' 🚸",
+      "Why did the computer go to the doctor? 💻 Because it caught a virus! 🦠",
+      "Why can’t you trust atoms? ⚛ Because they make up everything! 😂"
+    ];
+
+    function showJoke(){
+      const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+      document.getElementById("joke-text").textContent = randomJoke;
+    }
+
+    let currentQuiz = [];
+    let idx = 0, score = 0;
+    const userAnswers = [];
+
+    function loadSubject(sub){
+      currentQuiz = quizzes[sub];
+      idx = 0; score = 0; userAnswers.length=0;
+
+      document.getElementById("subject-board").style.display="none";
+      document.getElementById("quiz-board").style.display="block";
+      document.getElementById("subject-title").textContent = sub.charAt(0).toUpperCase()+sub.slice(1)+" Quiz";
+      document.getElementById("final-score").textContent="";
+      document.getElementById("review").textContent="";
+      document.getElementById("back-btn").style.display="none";
+
+      show(idx);
+    }
+
+    function show(i){
+      const quizCarousel = document.getElementById("quiz-carousel");
+      quizCarousel.style.display="block";
+      quizCarousel.innerHTML = `
+        <div class="question">${currentQuiz[i].q}</div>
+        <div class="options">
+          ${currentQuiz[i].options.map((opt,ind)=>`<button onclick="checkAnswer(${i},${ind},this)">${opt}</button>`).join("")}
+        </div>
+        <button onclick="nextSlide()">Next</button>
+        <button class="back-btn" onclick="backToSubjects()">⬅ Back</button>
+      `;
+    }
+
+    function checkAnswer(qi, selected, btn){
+      const correct = currentQuiz[qi].a;
+      userAnswers[qi] = selected;
+
+      if(selected === correct){
+        btn.style.background = "green"; btn.style.color="#fff"; score++;
+      } else {
+        btn.style.background = "red"; btn.style.color="#fff";
+      }
+      btn.parentNode.querySelectorAll("button").forEach(b => b.disabled = true);
+    }
+
+    function nextSlide(){
+      if(idx < currentQuiz.length-1){
+        idx++; show(idx);
+      } else {
+        document.getElementById("quiz-carousel").style.display="none";
+        document.getElementById("final-score").textContent = 
+          `🎉 Quiz Completed! Score: ${score} / ${currentQuiz.length}`;
+        document.getElementById("back-btn").style.display="inline-block";
+
+        // Review
+        let reviewText = "📋 Review:\n";
+        currentQuiz.forEach((q, i) => {
+          if(userAnswers[i] !== q.a){
+            reviewText += `❌ Q${i+1}: ${q.q}\n   Your: ${q.options[userAnswers[i]] || "Not Attempted"}\n   ✅ Correct: ${q.options[q.a]}\n\n`;
+          }
+        });
+        if(reviewText==="📋 Review:\n"){ reviewText += "All correct! 🎯"; }
+        document.getElementById("review").textContent = reviewText;
+      }
+    }
+
+    function backToSubjects(){
+      document.getElementById("quiz-board").style.display="none";
+      document.getElementById("subject-board").style.display="block";
+    }
+  </script>
+</body>
+</html>
